@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#10b981">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Fit &amp; Lift Coach — بوابة الكباتن</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root {
+  --bg: #07090b;
+  --surface: #0f141a;
+  --surface2: #161d26;
+  --border: #24303f;
+  --primary: #10b981;
+  --primary-soft: rgba(16,185,129,0.14);
+  --text: #f3f4f6;
+  --muted: #94a3b8;
+  --danger: #f87171;
+  --warn: #fbbf24;
+  --info: #60a5fa;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; padding: 0;
+  background: var(--bg); color: var(--text);
+  font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+  font-size: 14px; line-height: 1.6;
+  min-height: 100vh;
+}
+.app-shell { max-width: 560px; margin: 0 auto; padding: 14px 14px 86px; }
+.topbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 16px; padding: 12px 14px; margin-bottom: 14px;
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.logo-box {
+  width: 42px; height: 42px; border-radius: 12px; background: #0b1116;
+  border: 2px solid var(--primary); display: flex; flex-direction: column;
+  align-items: center; justify-content: center; font-weight: 900; line-height: 1;
+}
+.logo-box .fl { color: var(--primary); font-size: 16px; }
+.logo-box .sub { color: #fff; font-size: 8px; letter-spacing: 0.5px; margin-top: 2px; }
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 16px; padding: 14px; margin-bottom: 12px;
+}
+.card-title { font-size: 15px; font-weight: 800; margin: 0 0 8px; color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.muted { color: var(--muted); font-size: 12px; }
+.badge {
+  display: inline-block; padding: 3px 9px; border-radius: 999px;
+  font-size: 11px; font-weight: 800;
+}
+.b-green { background: rgba(16,185,129,0.18); color: #34d399; border: 1px solid rgba(16,185,129,0.4); }
+.b-yellow { background: rgba(245,158,11,0.18); color: #fbbf24; border: 1px solid rgba(245,158,11,0.4); }
+.b-red { background: rgba(239,68,68,0.18); color: #f87171; border: 1px solid rgba(239,68,68,0.4); }
+.b-blue { background: rgba(59,130,246,0.18); color: #60a5fa; border: 1px solid rgba(59,130,246,0.4); }
+.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.stat-box {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 12px; padding: 10px 12px;
+}
+.stat-val { font-size: 20px; font-weight: 900; color: var(--primary); margin-top: 2px; }
+.net-hero {
+  background: linear-gradient(135deg, rgba(16,185,129,0.18), rgba(15,20,26,0.95));
+  border: 1.5px solid var(--primary); border-radius: 16px; padding: 16px;
+  text-align: center; margin-bottom: 12px;
+}
+.net-hero .amt { font-size: 30px; font-weight: 900; color: #34d399; margin: 4px 0; }
+.alert-item {
+  padding: 10px 12px; border-radius: 12px; font-size: 12.5px; font-weight: 700;
+  margin-bottom: 8px; border: 1px solid var(--border); background: var(--surface2);
+}
+.alert-danger { border-color: rgba(239,68,68,0.5); background: rgba(239,68,68,0.1); color: #fca5a5; }
+.alert-warn { border-color: rgba(245,158,11,0.5); background: rgba(245,158,11,0.1); color: #fde68a; }
+.alert-ok { border-color: rgba(16,185,129,0.5); background: rgba(16,185,129,0.1); color: #6ee7b7; }
+.alert-info { border-color: rgba(59,130,246,0.5); background: rgba(59,130,246,0.1); color: #93c5fd; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: right; }
+th { color: var(--muted); font-weight: 700; font-size: 11.5px; }
+.input, select, textarea {
+  width: 100%; background: var(--surface2); color: var(--text);
+  border: 1px solid var(--border); border-radius: 12px;
+  padding: 10px 12px; font-size: 14px; font-family: inherit;
+}
+.input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
+.label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin: 10px 0 4px; }
+.btn {
+  border: 1px solid var(--border); background: var(--surface2); color: var(--text);
+  border-radius: 12px; padding: 10px 14px; font-size: 13.5px; font-weight: 800;
+  cursor: pointer; font-family: inherit; transition: 0.15s;
+}
+.btn-primary { background: var(--primary); border-color: var(--primary); color: #052e16; }
+.btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 10px; }
+.btn-block { width: 100%; }
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+  background: rgba(15,20,26,0.96); backdrop-filter: blur(10px);
+  border-top: 1px solid var(--border);
+  display: flex; justify-content: space-around; padding: 6px 4px 10px;
+}
+.nav-btn {
+  background: none; border: none; color: var(--muted); font-family: inherit;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  font-size: 11px; font-weight: 700; cursor: pointer; padding: 4px 10px; border-radius: 10px;
+}
+.nav-btn.active { color: var(--primary); background: var(--primary-soft); }
+.nav-btn .ico { font-size: 19px; line-height: 1.1; }
+.toast {
+  position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 99;
+  background: #111827; color: #fff; border: 1px solid var(--primary);
+  padding: 10px 16px; border-radius: 12px; font-size: 13px; font-weight: 700;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+}
+</style>
+</head>
+<body>
+<div id="root" class="app-shell"></div>
+<div id="toast" class="toast" style="display:none"></div>
+
+<script>
+const CFG_KEY = 'FIT_LIFT_COACH_APP_CFG_V1';
+const CACHE_KEY = 'FIT_LIFT_COACH_APP_CACHE_V1';
+const LOCAL_REQS_KEY = 'FIT_LIFT_COACH_LOCAL_REQS_V1';
+
+let ACTIVE_TAB = 'home';
+let PORTAL_BUNDLE = null;
+let COACH_DATA = null;
+let CONFIG = loadConfig();
+
+function loadConfig() {
+  const def = { provider: 'gist', gistId: '', firebaseUrl: '', coachKey: '', pin: '' };
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(CFG_KEY) || '{}') || {}; } catch (e) {}
+  const q = new URLSearchParams(location.search);
+  if (q.get('g')) { saved.provider = 'gist'; saved.gistId = q.get('g').trim(); }
+  if (q.get('fb')) { saved.provider = 'firebase'; saved.firebaseUrl = q.get('fb').trim(); }
+  if (q.get('c')) saved.coachKey = q.get('c').trim();
+  return Object.assign(def, saved);
+}
+
+function saveConfig() {
+  try { localStorage.setItem(CFG_KEY, JSON.stringify(CONFIG)); } catch (e) {}
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  if (!t) return;
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => { t.style.display = 'none'; }, 3500);
+}
+
+function esc(s) {
+  return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function fmtMoney(v) {
+  return Number(v || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ج.م';
+}
+
+/* Portable SHA-256 + FL_VAULT_V2 Decryptor (AES-256-GCM + SHA256-STREAM-AUTH) */
+function sha256Sync(ascii) {
+  function rr(v, a) { return (v >>> a) | (v << (32 - a)); }
+  const maxW = Math.pow(2, 32);
+  let res = '', words = [], asciiLen = ascii.length * 8;
+  const hash = sha256Sync.h = sha256Sync.h || [], k = sha256Sync.k = sha256Sync.k || [];
+  let pc = k.length, isC = {};
+  for (let cand = 2; pc < 64; cand++) {
+    if (!isC[cand]) {
+      for (let i = 0; i < 313; i += cand) isC[i] = cand;
+      hash[pc] = (Math.pow(cand, .5) * maxW) | 0;
+      k[pc++] = (Math.pow(cand, 1 / 3) * maxW) | 0;
+    }
+  }
+  ascii += '\x80';
+  while (ascii.length % 64 - 56) ascii += '\x00';
+  for (let i = 0; i < ascii.length; i++) {
+    const j = ascii.charCodeAt(i);
+    words[i >> 2] |= j << ((3 - i) % 4) * 8;
+  }
+  words[words.length] = ((asciiLen / maxW) | 0);
+  words[words.length] = (asciiLen);
+  const h = hash.slice(0);
+  for (let j = 0; j < words.length;) {
+    const w = words.slice(j, j += 16), old = h.slice(0);
+    for (let i = 0; i < 64; i++) {
+      const w15 = w[i - 15], w2 = w[i - 2];
+      const a = h[0], e = h[4];
+      const t1 = h[7] + (rr(e, 6) ^ rr(e, 11) ^ rr(e, 25)) + ((e & h[5]) ^ ((~e) & h[6])) + k[i]
+        + (w[i] = (i < 16) ? w[i] : (w[i - 16] + (rr(w15, 7) ^ rr(w15, 18) ^ (w15 >>> 3)) + w[i - 7] + (rr(w2, 17) ^ rr(w2, 19) ^ (w2 >>> 10))) | 0);
+      const t2 = (rr(a, 2) ^ rr(a, 13) ^ rr(a, 22)) + ((a & h[1]) ^ (a & h[2]) ^ (h[1] & h[2]));
+      h.unshift((t1 + t2) | 0);
+      h[4] = (h[4] + t1) | 0;
+      h.pop();
+    }
+    for (let i = 0; i < 8; i++) h[i] = (h[i] + old[i]) | 0;
+  }
+  for (let i = 0; i < 8; i++) {
+    for (let j = 3; j + 1; j--) {
+      const b = (h[i] >> (j * 8)) & 255;
+      res += ((b < 16) ? 0 : '') + b.toString(16);
+    }
+  }
+  return res;
+}
+
+function b64ToBytes(b64) {
+  const b = atob(b64), u = new Uint8Array(b.length);
+  for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+  return u;
+}
+
+async function decryptCoachVault(vaultObj, pin) {
+  if (!vaultObj || vaultObj.format !== 'FL_VAULT_V2') throw new Error('صيغة البيانات غير صالحة');
+  const enc = new TextEncoder(), dec = new TextDecoder();
+  if (vaultObj.alg === 'AES-256-GCM' && typeof crypto !== 'undefined' && crypto.subtle) {
+    const km = await crypto.subtle.importKey('raw', enc.encode(pin), { name: 'PBKDF2' }, false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64ToBytes(vaultObj.salt), iterations: 100000, hash: 'SHA-256' }, km, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    try {
+      const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64ToBytes(vaultObj.iv) }, key, b64ToBytes(vaultObj.cipher));
+      return JSON.parse(dec.decode(plain));
+    } catch (e) {
+      throw new Error('كود الدخول (PIN) غير صحيح');
+    }
+  }
+  if (vaultObj.alg === 'SHA256-STREAM-AUTH') {
+    const raw = b64ToBytes(vaultObj.cipher);
+    const out = new Uint8Array(raw.length);
+    let block = '';
+    for (let i = 0; i < raw.length; i++) {
+      if (i % 32 === 0) block = sha256Sync(pin + ':' + vaultObj.salt + ':' + (i >> 5));
+      out[i] = raw[i] ^ parseInt(block.substr((i % 32) * 2, 2), 16);
+    }
+    const jsonStr = dec.decode(out);
+    const calcCheck = sha256Sync(jsonStr);
+    const expectedMac = sha256Sync('MAC:' + pin + ':' + vaultObj.salt + ':' + calcCheck);
+    if (expectedMac !== vaultObj.mac) throw new Error('كود الدخول (PIN) غير صحيح');
+    return JSON.parse(jsonStr);
+  }
+  throw new Error('خوارزمية التشفير غير مدعومة');
+}
+
+async function fetchPortalBundle() {
+  if (CONFIG.provider === 'firebase' && CONFIG.firebaseUrl) {
+    const url = CONFIG.firebaseUrl.replace(/\/+$/, '') + '/fit_lift_coach_portal.json';
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('تعذر الاتصال بالسحابة (HTTP ' + res.status + ')');
+    return await res.json();
+  }
+  if (CONFIG.gistId) {
+    const res = await fetch('https://api.github.com/gists/' + encodeURIComponent(CONFIG.gistId.trim()), { headers: { 'Accept': 'application/vnd.github+json' } });
+    if (!res.ok) throw new Error('تعذر قراءة بيانات الجيم (HTTP ' + res.status + ')');
+    const data = await res.json();
+    const file = data.files && data.files['fit_lift_coach_portal.json'];
+    if (!file || !file.content) throw new Error('لم يقم الأونر بنشر بيانات تطبيق الكباتن بعد من برنامج الـ HR');
+    return JSON.parse(file.content);
+  }
+  throw new Error('أدخل كود الربط (Gist ID) أو افتح الرابط المرسل من الإدارة');
+}
+
+async function loginAndSync(silent = false) {
+  const gistEl = document.getElementById('in-gist');
+  const keyEl = document.getElementById('in-coach-key');
+  const pinEl = document.getElementById('in-pin');
+  if (gistEl && gistEl.value.trim()) CONFIG.gistId = gistEl.value.trim();
+  if (keyEl && keyEl.value.trim()) CONFIG.coachKey = keyEl.value.trim();
+  if (pinEl && pinEl.value.trim()) CONFIG.pin = pinEl.value.trim();
+  saveConfig();
+
+  if (!CONFIG.pin) { if (!silent) showToast('أدخل كود الدخول (PIN) الخاص بك'); return; }
+  try {
+    if (!silent) showToast('⏳ جاري تحديث بياناتك من الـ HR...');
+    PORTAL_BUNDLE = await fetchPortalBundle();
+    const list = (PORTAL_BUNDLE && Array.isArray(PORTAL_BUNDLE.coaches)) ? PORTAL_BUNDLE.coaches : [];
+    const entry = list.find(x => x.key === CONFIG.coachKey) || list.find(x => x.name === CONFIG.coachKey);
+    if (!entry) throw new Error('لم يتم العثور على ملفك — تأكد من رقم البصمة أو الرابط');
+    COACH_DATA = await decryptCoachVault(entry.vault, CONFIG.pin);
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify(COACH_DATA)); } catch (e) {}
+    render();
+    if (!silent) showToast('✅ تم تحديث بياناتك بنجاح');
+  } catch (e) {
+    if (!COACH_DATA) {
+      try {
+        const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+        if (cached && cached.coach && cached.coach.key === CONFIG.coachKey) {
+          COACH_DATA = cached;
+          render();
+          if (!silent) showToast('⚠️ عرض آخر نسخة محفوظة أوفلاين (' + e.message + ')');
+          return;
+        }
+      } catch (ex) {}
+    }
+    if (!silent) showToast('❌ ' + e.message);
+  }
+}
+
+function logoutCoach() {
+  COACH_DATA = null;
+  CONFIG.pin = '';
+  saveConfig();
+  try { localStorage.removeItem(CACHE_KEY); } catch (e) {}
+  render();
+}
+
+function encodeReqCode(obj) {
+  const bytes = new TextEncoder().encode(JSON.stringify(obj));
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return 'FLREQ:' + btoa(bin);
+}
+
+async function submitCoachRequest() {
+  if (!COACH_DATA) return;
+  const type = document.getElementById('req-type').value;
+  const labels = { late_permit: 'إذن تأخير', early_permit: 'إذن انصراف مبكر', approved_leave: 'طلب إجازة', loan: 'طلب سلفة' };
+  const date = document.getElementById('req-date').value || new Date().toISOString().slice(0, 10);
+  const amount = Number(document.getElementById('req-amt')?.value || 0);
+  const minutes = Number(document.getElementById('req-mins')?.value || 30);
+  const reason = (document.getElementById('req-reason')?.value || '').trim();
+  if (!reason) { showToast('اكتب سبب الطلب أولاً'); return; }
+
+  const req = {
+    id: 'creq_' + Date.now() + '_' + Math.floor(Math.random() * 999),
+    coachKey: COACH_DATA.coach.key,
+    coachName: COACH_DATA.coach.name,
+    type,
+    typeLabel: labels[type] || type,
+    date,
+    amount: type === 'loan' ? amount : 0,
+    minutes: (type === 'late_permit' || type === 'early_permit') ? minutes : 0,
+    reason,
+    status: 'pending',
+    createdAt: new Date().toISOString()
+  };
+
+  // Save locally so coach sees it immediately
+  let localReqs = [];
+  try { localReqs = JSON.parse(localStorage.getItem(LOCAL_REQS_KEY) || '[]'); } catch (e) {}
+  localReqs.unshift(req);
+  try { localStorage.setItem(LOCAL_REQS_KEY, JSON.stringify(localReqs.slice(0, 20))); } catch (e) {}
+
+  // If Firebase is active -> push directly to cloud 2-way!
+  if (CONFIG.provider === 'firebase' && CONFIG.firebaseUrl) {
+    try {
+      const url = CONFIG.firebaseUrl.replace(/\/+$/, '') + '/fit_lift_coach_requests/' + req.id + '.json';
+      const res = await fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(req) });
+      if (res.ok) {
+        showToast('✅ تم إرسال طلبك مباشرة إلى برنامج الـ HR عند الإدارة!');
+        render();
+        return;
+      }
+    } catch (e) {}
+  }
+
+  // Zero-token GitHub Gist mode -> 1-click WhatsApp to Owner with structured FLREQ code
+  const code = encodeReqCode(req);
+  const waNum = (COACH_DATA.ownerWhatsapp || '20115543352').replace(/[^0-9]/g, '');
+  const msg = `📩 *طلب جديد من تطبيق الكباتن — ${COACH_DATA.gymName}*\n👤 الكابتن: ${req.coachName}\n📌 النوع: ${req.typeLabel}${req.amount ? ' (' + req.amount + ' ج.م)' : ''}\n📅 التاريخ: ${req.date}\n📝 السبب: ${req.reason}\n\n🔑 كود القبول السريع في الـ HR:\n${code}`;
+  window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`, '_blank');
+  showToast('✅ تم تجهيز الطلب — أرسله على واتساب الإدارة ليتم اعتماده بضغطة زر');
+  render();
+}
+
+function getMergedRequests() {
+  const fromHr = (COACH_DATA && Array.isArray(COACH_DATA.requests)) ? COACH_DATA.requests : [];
+  let local = [];
+  try { local = JSON.parse(localStorage.getItem(LOCAL_REQS_KEY) || '[]'); } catch (e) {}
+  const map = new Map();
+  fromHr.forEach(r => map.set(r.id, r));
+  local.forEach(r => { if (!map.has(r.id) && r.coachKey === COACH_DATA.coach.key) map.set(r.id, r); });
+  return [...map.values()].sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+}
+
+function renderLogin() {
+  return `
+    <div style="margin-top:26px">
+      <div class="card" style="text-align:center;padding:24px 18px">
+        <div class="logo-box" style="width:64px;height:64px;margin:0 auto 12px;border-radius:18px">
+          <span class="fl" style="font-size:24px">FL</span>
+          <span class="sub" style="font-size:10px">COACH</span>
+        </div>
+        <h2 style="margin:0 0 4px;font-size:20px">تطبيق كباتن Fit &amp; Lift</h2>
+        <div class="muted" style="margin-bottom:16px">سجّل دخولك بكود الـ PIN الخاص بك لمتابعة راتبك، تقييم الـ KPI، عمولات البرايفت، وتقديم الطلبات</div>
+
+        <div style="text-align:right">
+          ${!CONFIG.gistId && !CONFIG.firebaseUrl ? `
+            <label class="label">كود ربط النادي (Gist ID)</label>
+            <input id="in-gist" class="input" dir="ltr" placeholder="الصق كود الربط من الإدارة" value="${esc(CONFIG.gistId)}">
+          ` : `<input id="in-gist" type="hidden" value="${esc(CONFIG.gistId)}">`}
+
+          <label class="label">رقم البصمة (أو مفتاح الكابتن)</label>
+          <input id="in-coach-key" class="input" dir="ltr" placeholder="مثال: 101" value="${esc(CONFIG.coachKey)}">
+
+          <label class="label">كود الدخول السري (PIN)</label>
+          <input id="in-pin" type="password" inputmode="numeric" class="input" dir="ltr" placeholder="••••" value="${esc(CONFIG.pin)}">
+
+          <button class="btn btn-primary btn-block" style="margin-top:16px;padding:12px" onclick="loginAndSync(false)">🔓 دخول ومزامنة بياناتي</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderHomeTab() {
+  const d = COACH_DATA, c = d.coach, p = d.payroll || {};
+  const alertsHtml = (d.alerts && d.alerts.length)
+    ? d.alerts.map(a => `<div class="alert-item alert-${a.level || 'info'}">${esc(a.text)}</div>`).join('')
+    : `<div class="alert-item alert-ok">✓ كل أمورك منتظمة ولا توجد تنبيهات معلّقة حالياً</div>`;
+  const reqs = getMergedRequests().slice(0, 4);
+
+  return `
+    <div class="net-hero">
+      <div class="muted">صافي المستحق لشهر ${esc(d.month)} ${p.status === 'paid' ? '— 💸 تم الصرف النهائي' : (p.isApproved ? '— ✅ معتمد' : '— 🟡 قيد المراجعة')}</div>
+      <div class="amt">${fmtMoney(p.netSalary || 0)}</div>
+      <div class="muted">آخر تحديث من الإدارة: ${esc((d.generatedAt || '').slice(0, 16).replace('T', ' '))}</div>
+    </div>
+
+    ${c.type === 'staff' ? `
+      <div class="grid-2" style="margin-bottom:12px">
+        <div class="stat-box">
+          <div class="muted">🏖️ رصيد الإجازات السنوي</div>
+          <div class="stat-val">${c.leaveBalance} <span class="muted">/ ${c.annualQuota} يوم</span></div>
+        </div>
+        <div class="stat-box">
+          <div class="muted">⏱️ أذونات الشهر المتبقية</div>
+          <div class="stat-val">${c.permBalance} <span class="muted">/ ${c.monthlyPermQuota}</span></div>
+        </div>
+      </div>
+    ` : ''}
+
+    <div class="card">
+      <div class="card-title"><span>🔔 التنبيهات والحالات</span><span class="badge b-green">${(d.alerts || []).length}</span></div>
+      ${alertsHtml}
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>📋 آخر طلباتك للإدارة</span><button class="btn btn-sm" onclick="ACTIVE_TAB='req';render()">+ طلب جديد</button></div>
+      ${reqs.length ? reqs.map(r => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)">
+          <div><strong>${esc(r.typeLabel)}</strong> <span class="muted">(${esc(r.date)})</span><div class="muted">${esc(r.reason)}</div></div>
+          <span class="badge ${r.status === 'approved' ? 'b-green' : (r.status === 'rejected' ? 'b-red' : 'b-yellow')}">${r.status === 'approved' ? 'مقبول' : (r.status === 'rejected' ? 'مرفوض' : 'معلق')}</span>
+        </div>
+      `).join('') : '<div class="muted">لم ترسل أي طلبات بعد</div>'}
+    </div>`;
+}
+
+function renderPayslipTab() {
+  const d = COACH_DATA, p = d.payroll || {};
+  if (p.isFreelance) {
+    return `
+      <div class="card">
+        <div class="card-title"><span>💼 ملخص قبض الفري لانس — ${esc(d.month)}</span><span class="badge ${p.status === 'paid' ? 'b-green' : 'b-yellow'}">${p.status === 'paid' ? 'تم الصرف' : 'معتمد'}</span></div>
+        <table>
+          <tr><th>عدد الإيصالات</th><td>${p.receiptsCount || 0}</td></tr>
+          <tr><th>إجمالي العمولات</th><td>${fmtMoney(p.grossCommission || 0)}</td></tr>
+          <tr><th>الخصومات / السلف</th><td style="color:var(--danger)">-${fmtMoney(p.deduction || 0)}</td></tr>
+          <tr><th>صافي القبض</th><td style="color:var(--primary);font-weight:900;font-size:15px">${fmtMoney(p.netSalary || 0)}</td></tr>
+        </table>
+      </div>`;
+  }
+  const kpi = p.kpi;
+  return `
+    <div class="card">
+      <div class="card-title"><span>💰 تفاصيل كشف الراتب — ${esc(d.month)}</span><span class="badge ${p.status === 'paid' ? 'b-green' : (p.isApproved ? 'b-blue' : 'b-yellow')}">${p.status === 'paid' ? 'تم الصرف' : (p.isApproved ? 'معتمد' : 'مسودة')}</span></div>
+      <table>
+        <tr><th>الراتب الأساسي</th><td>${fmtMoney(p.baseSalary)}</td></tr>
+        <tr><th>الحضور / العمل</th><td>${p.presentDays} / ${p.workDaysCount} يوم (غياب: ${p.absentDays})</td></tr>
+        <tr><th>خصم التأخير (${p.lateCount || 0})</th><td style="color:var(--danger)">-${fmtMoney(p.lateDeduction)}</td></tr>
+        <tr><th>خصم الانصراف المبكر</th><td style="color:var(--danger)">-${fmtMoney(p.earlyLeaveDeduction)}</td></tr>
+        <tr><th>خصم الغياب</th><td style="color:var(--danger)">-${fmtMoney(p.absenceDeduction)}</td></tr>
+        <tr><th>الجزاءات اليدوية</th><td style="color:var(--danger)">-${fmtMoney(p.manualPenaltyDeduction)}</td></tr>
+        <tr><th>خصم تقييم KPI</th><td style="color:var(--danger)">-${fmtMoney(p.kpiDeduction)}</td></tr>
+        <tr><th>السلف</th><td style="color:var(--danger)">-${fmtMoney(p.advances)}</td></tr>
+        <tr><th>المكافآت والإضافي</th><td style="color:var(--primary)">+${fmtMoney(p.bonuses)}</td></tr>
+        <tr><th>صافي الراتب المستحق</th><td style="color:var(--primary);font-weight:900;font-size:16px">${fmtMoney(p.netSalary)}</td></tr>
+      </table>
+    </div>
+    ${kpi ? `
+      <div class="card">
+        <div class="card-title"><span>⭐ تقييم الأداء (KPI)</span><span class="badge b-green">${esc(kpi.grade)} (${kpi.pct}%)</span></div>
+        <table>
+          <thead><tr><th>المحور</th><th>الدرجة</th></tr></thead>
+          <tbody>
+            ${(kpi.axesSummary || []).map(a => `<tr><td>${esc(a.name)}</td><td><strong>${a.actual} / ${a.standard}</strong></td></tr>`).join('')}
+            <tr><th>المجموع الكلي</th><th>${kpi.totalActual} / ${kpi.totalStandard}</th></tr>
+          </tbody>
+        </table>
+      </div>
+    ` : ''}
+    ${(p.lateDetails && p.lateDetails.length) ? `
+      <div class="card">
+        <div class="card-title"><span>⏰ تفاصيل أيام التأخير</span></div>
+        <table>
+          <thead><tr><th>التاريخ</th><th>الحضور</th><th>التأخير</th><th>الخصم</th></tr></thead>
+          <tbody>${p.lateDetails.map(x => `<tr><td>${esc(x.date)}</td><td>${esc(x.checkIn)}</td><td>${x.mins} د</td><td style="color:var(--danger)">${fmtMoney(x.ded)}</td></tr>`).join('')}</tbody>
+        </table>
+      </div>
+    ` : ''}`;
+}
+
+function renderPtTab() {
+  const d = COACH_DATA;
+  const paid = d.ptPaidContracts || [];
+  const active = d.ptActiveClients || [];
+  const paidSum = paid.reduce((s, x) => s + Number(x.commissionAmount || 0), 0);
+
+  return `
+    <div class="card">
+      <div class="card-title"><span>🏋️ البرايفت — العقود المصروفة (${paid.length})</span><span class="badge b-green">+${fmtMoney(paidSum)}</span></div>
+      ${paid.length ? `
+        <div class="table-wrap"><table>
+          <thead><tr><th>الاسم</th><th>السيشن</th><th>المدفوع</th><th>النسبة (العمولة)</th></tr></thead>
+          <tbody>
+            ${paid.map(x => `<tr><td><strong>${esc(x.clientName)}</strong></td><td>${x.totalSessions} حصة</td><td>${Number(x.price || 0).toLocaleString()}</td><td style="color:var(--primary);font-weight:800">${x.commissionPct}% — ${Number(x.commissionAmount || 0).toLocaleString()} ج.م</td></tr>`).join('')}
+          </tbody>
+        </table></div>
+      ` : '<div class="muted">لا توجد عقود برايفت مصروفة لك خلال هذا الشهر حتى الآن.</div>'}
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>👥 عملائي الساريين وقاربت على الانتهاء (${active.length})</span></div>
+      ${active.length ? `
+        <div class="table-wrap"><table>
+          <thead><tr><th>العميل</th><th>الحصص</th><th>الانتهاء</th><th>الحالة</th></tr></thead>
+          <tbody>
+            ${active.map(x => `<tr><td><strong>${esc(x.clientName)}</strong></td><td>${x.used} من ${x.total} <span class="muted">(باقي ${x.remaining})</span></td><td>${esc(x.expiryDate)}</td><td><span class="badge ${x.status === 'expiring' ? 'b-yellow' : (x.status === 'expired' ? 'b-red' : 'b-green')}">${esc(x.statusLabel)}</span></td></tr>`).join('')}
+          </tbody>
+        </table></div>
+      ` : '<div class="muted">لا توجد باقات سارية مسجلة حالياً.</div>'}
+    </div>`;
+}
+
+function renderRequestTab() {
+  const today = new Date().toISOString().slice(0, 10);
+  return `
+    <div class="card">
+      <div class="card-title"><span>📝 تقديم طلب جديد للإدارة</span></div>
+      <label class="label">نوع الطلب</label>
+      <select id="req-type" onchange="const v=this.value;document.getElementById('w-amt').style.display=v==='loan'?'block':'none';document.getElementById('w-mins').style.display=(v==='late_permit'||v==='early_permit')?'block':'none';">
+        <option value="late_permit">⏰ إذن تأخير</option>
+        <option value="early_permit">🚪 إذن انصراف مبكر</option>
+        <option value="approved_leave">🏖️ طلب إجازة</option>
+        <option value="loan">💰 طلب سلفة مالية</option>
+      </select>
+
+      <label class="label">التاريخ</label>
+      <input id="req-date" type="date" class="input" value="${today}">
+
+      <div id="w-mins">
+        <label class="label">المدة المطلوبة (بالدقائق)</label>
+        <input id="req-mins" type="number" min="15" max="240" class="input" value="30">
+      </div>
+
+      <div id="w-amt" style="display:none">
+        <label class="label">مبلغ السلفة المطلوب (ج.م)</label>
+        <input id="req-amt" type="number" min="50" class="input" placeholder="مثال: 500">
+      </div>
+
+      <label class="label">السبب / التفاصيل</label>
+      <textarea id="req-reason" rows="3" class="input" placeholder="اكتب سبب الطلب بوضوح..."></textarea>
+
+      <button class="btn btn-primary btn-block" style="margin-top:14px;padding:12px" onclick="submitCoachRequest()">📤 إرسال الطلب للإدارة</button>
+    </div>`;
+}
+
+function render() {
+  const root = document.getElementById('root');
+  if (!COACH_DATA) {
+    root.innerHTML = renderLogin();
+    return;
+  }
+  const c = COACH_DATA.coach;
+  let body = '';
+  if (ACTIVE_TAB === 'home') body = renderHomeTab();
+  else if (ACTIVE_TAB === 'payslip') body = renderPayslipTab();
+  else if (ACTIVE_TAB === 'pt') body = renderPtTab();
+  else body = renderRequestTab();
+
+  root.innerHTML = `
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo-box"><span class="fl">FL</span><span class="sub">COACH</span></div>
+        <div>
+          <div style="font-weight:900;font-size:15px">${esc(c.name)}</div>
+          <div class="muted">${esc(c.role)} • ${esc(COACH_DATA.branch)}</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button class="btn btn-sm" onclick="loginAndSync(false)" title="تحديث من الـ HR">🔄</button>
+        <button class="btn btn-sm" onclick="logoutCoach()" title="تسجيل خروج">🚪</button>
+      </div>
+    </div>
+    ${body}
+    <nav class="bottom-nav">
+      <button class="nav-btn ${ACTIVE_TAB==='home'?'active':''}" onclick="ACTIVE_TAB='home';render()"><span class="ico">🏠</span><span>الرئيسية</span></button>
+      <button class="nav-btn ${ACTIVE_TAB==='payslip'?'active':''}" onclick="ACTIVE_TAB='payslip';render()"><span class="ico">💰</span><span>الكشف و KPI</span></button>
+      <button class="nav-btn ${ACTIVE_TAB==='pt'?'active':''}" onclick="ACTIVE_TAB='pt';render()"><span class="ico">🏋️</span><span>البرايفت</span></button>
+      <button class="nav-btn ${ACTIVE_TAB==='req'?'active':''}" onclick="ACTIVE_TAB='req';render()"><span class="ico">📝</span><span>تقديم طلب</span></button>
+    </nav>`;
+}
+
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
+// Auto-load cached session or auto-sync if PIN saved
+(function boot() {
+  try {
+    const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+    if (cached && cached.coach && (!CONFIG.coachKey || cached.coach.key === CONFIG.coachKey)) {
+      COACH_DATA = cached;
+    }
+  } catch (e) {}
+  render();
+  if (CONFIG.pin && CONFIG.coachKey && (CONFIG.gistId || CONFIG.firebaseUrl)) {
+    loginAndSync(true);
+  }
+})();
+</script>
+</body>
+</html>
