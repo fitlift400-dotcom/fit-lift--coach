@@ -131,6 +131,12 @@ const LOCAL_REQS_KEY = 'FIT_LIFT_COACH_LOCAL_REQS_V1';
 let ACTIVE_TAB = 'home';
 let PORTAL_BUNDLE = null;
 let COACH_DATA = null;
+let _SUBMITTING_REQ = false;
+let _SUBMITTING_PUNCH = false;
+function getLocalDateStr(d = new Date()) {
+  const dt = (d instanceof Date) ? d : new Date(d);
+  return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+}
 let CONFIG = loadConfig();
 
 function loadConfig() {
@@ -365,10 +371,17 @@ function getActiveFirebaseUrl() {
 }
 
 async function submitCoachRequest() {
+  if (_SUBMITTING_REQ) return;
+  _SUBMITTING_REQ = true;
+  try {
+  return await _submitCoachRequestInner();
+  } finally { _SUBMITTING_REQ = false; }
+}
+async function _submitCoachRequestInner() {
   if (!COACH_DATA) return;
   const type = document.getElementById('req-type').value;
   const rt = getReqTypes().find(x => x.id === type) || { id: type, label: type, kind: 'text' };
-  const date = document.getElementById('req-date').value || new Date().toISOString().slice(0, 10);
+  const date = document.getElementById('req-date').value || getLocalDateStr();
   const amount = Number(document.getElementById('req-amt')?.value || 0);
   const minutes = Number(document.getElementById('req-mins')?.value || 30);
   const reason = (document.getElementById('req-reason')?.value || '').trim();
@@ -399,7 +412,7 @@ async function submitCoachRequest() {
       const url = directFb + '/fit_lift_coach_requests/' + encodeURIComponent(req.id) + '.json';
       const res = await fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(req) });
       if (res.ok) {
-        const waNum = (COACH_DATA.ownerWhatsapp || '20115543352').replace(/[^0-9]/g, '');
+        const waNum = (COACH_DATA.ownerWhatsapp || '201155433352').replace(/[^0-9]/g, '');
         const alertMsg = `🔔 *إشعار طلب جديد على برنامج الـ HR — ${COACH_DATA.gymName}*\n👤 الكابتن: ${req.coachName}\n📌 النوع: ${req.typeLabel}${req.amount ? ' (' + req.amount + ' ج.م)' : ''}\n📅 التاريخ: ${req.date}\n📝 السبب: ${req.reason}\n\n✅ تم رفع الطلب تلقائياً على السيستم — افتح برنامج الـ HR للموافقة أو الرفض.`;
         window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(alertMsg)}`, '_blank');
         showToast('✅ تم رفع طلبك مباشرة إلى السيستم وإرسال إشعار للإدارة!');
@@ -410,7 +423,7 @@ async function submitCoachRequest() {
   }
 
   const code = encodeReqCode(req);
-  const waNum = (COACH_DATA.ownerWhatsapp || '20115543352').replace(/[^0-9]/g, '');
+  const waNum = (COACH_DATA.ownerWhatsapp || '201155433352').replace(/[^0-9]/g, '');
   const msg = `📩 *طلب جديد من تطبيق الكباتن — ${COACH_DATA.gymName}*\n👤 الكابتن: ${req.coachName}\n📌 النوع: ${req.typeLabel}${req.amount ? ' (' + req.amount + ' ج.م)' : ''}\n📅 التاريخ: ${req.date}\n📝 السبب: ${req.reason}\n\n🔑 كود القبول السريع في الـ HR:\n${code}`;
   window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`, '_blank');
   showToast('✅ تم تجهيز الطلب — أرسله على واتساب الإدارة ليتم اعتماده بضغطة زر');
@@ -435,7 +448,7 @@ function renderLogin() {
           <span class="fl" style="font-size:24px">FL</span>
           <span class="sub" style="font-size:10px">COACH</span>
         </div>
-        <h2 style="margin:0 0 4px;font-size:20px">تطبيق كباتن Fit &amp; Lift <span class="badge b-green" style="font-size:10px">v1.3</span></h2>
+        <h2 style="margin:0 0 4px;font-size:20px">تطبيق كباتن Fit &amp; Lift <span class="badge b-green" style="font-size:10px">v1.4</span></h2>
         <div class="muted" style="margin-bottom:16px">سجّل دخولك بكود الـ PIN الخاص بك لمتابعة بياناتك وطلباتك</div>
 
         <div style="text-align:right">
@@ -606,7 +619,7 @@ function renderRequestTab() {
   if (!vis.showRequests) {
     return `<div class="card" style="text-align:center;padding:24px"><div class="muted">تقديم الطلبات عبر التطبيق مغلق حالياً من قِبل الإدارة.</div></div>`;
   }
-  const today = new Date().toISOString().slice(0, 10);
+  const today = getLocalDateStr();
   const types = getReqTypes();
   const firstKind = types[0] ? types[0].kind : 'text';
   return `
@@ -698,6 +711,13 @@ function encodePunchCode(obj) {
 }
 
 async function submitMobilePunch(kind, gpsOverride, selfieOverride) {
+  if (_SUBMITTING_PUNCH) return false;
+  _SUBMITTING_PUNCH = true;
+  try {
+  return await _submitMobilePunchInner(kind, gpsOverride, selfieOverride);
+  } finally { _SUBMITTING_PUNCH = false; }
+}
+async function _submitMobilePunchInner(kind, gpsOverride, selfieOverride) {
   if (!COACH_DATA) return false;
   const gf = COACH_DATA.geofence || { lat: 30.3532, lng: 31.2010, radiusMeters: 120, requireSelfie: true };
   const gps = gpsOverride || _LIVE_GPS;
@@ -753,7 +773,7 @@ async function submitMobilePunch(kind, gpsOverride, selfieOverride) {
 
   // Zero-token Gist mode -> 1-click WhatsApp to Owner with FLATT code
   const code = encodePunchCode(punch);
-  const waNum = (COACH_DATA.ownerWhatsapp || '20115543352').replace(/[^0-9]/g, '');
+  const waNum = (COACH_DATA.ownerWhatsapp || '201155433352').replace(/[^0-9]/g, '');
   const msg = `📸 *بصمة ${kind === 'in' ? 'دخول 🟢' : 'خروج 🔴'} من تطبيق الكباتن — ${COACH_DATA.gymName}*\n👤 الكابتن: ${punch.coachName}\n📅 التاريخ: ${dateStr} — ⏰ ${timeStr}\n📍 المسافة عن النادي: ${punch.distMeters != null ? punch.distMeters + ' متر ✅' : 'متاح'}\n\n🔑 كود التسجيل السريع في الـ HR:\n${code}`;
   window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`, '_blank');
   showToast(`✅ تم تسجيل ${kind === 'in' ? 'الدخول' : 'الخروج'} (${timeStr}) — أرسل الرسالة لواتساب الإدارة`);
