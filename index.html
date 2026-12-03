@@ -282,6 +282,22 @@ async function loginAndSync(silent = false) {
     const entry = list.find(x => x.key === CONFIG.coachKey) || list.find(x => x.name === CONFIG.coachKey);
     if (!entry) throw new Error('لم يتم العثور على ملفك — تأكد من رقم البصمة أو الرابط');
     COACH_DATA = await decryptCoachVault(entry.vault, CONFIG.pin);
+    try {
+      const liveFb = getActiveFirebaseUrl();
+      if (liveFb && COACH_DATA && COACH_DATA.coach && COACH_DATA.coach.key) {
+        const rRes = await fetch(liveFb + '/fit_lift_coach_requests.json', { cache: 'no-store' });
+        if (rRes.ok) {
+          const rObj = await rRes.json();
+          if (rObj && typeof rObj === 'object') {
+            const liveList = (Array.isArray(rObj) ? rObj : Object.values(rObj)).filter(x => x && x.id && x.coachKey === COACH_DATA.coach.key);
+            const map = new Map();
+            (COACH_DATA.requests || []).forEach(x => map.set(x.id, x));
+            liveList.forEach(x => map.set(x.id, x));
+            COACH_DATA.requests = [...map.values()].sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+          }
+        }
+      }
+    } catch (e) {}
     try { localStorage.setItem(CACHE_KEY, JSON.stringify(COACH_DATA)); } catch (e) {}
     render();
     if (!silent) showToast('✅ تم تحديث بياناتك بنجاح');
@@ -341,6 +357,13 @@ function onReqTypeChanged() {
   if (wAmt) wAmt.style.display = rt.kind === 'amount' ? 'block' : 'none';
 }
 
+function getActiveFirebaseUrl() {
+  const direct = (COACH_DATA && COACH_DATA.directFirebaseUrl) ? String(COACH_DATA.directFirebaseUrl).trim() : '';
+  if (direct) return direct.replace(/\/+$/, '');
+  if (CONFIG && CONFIG.provider === 'firebase' && CONFIG.firebaseUrl) return String(CONFIG.firebaseUrl).trim().replace(/\/+$/, '');
+  return '';
+}
+
 async function submitCoachRequest() {
   if (!COACH_DATA) return;
   const type = document.getElementById('req-type').value;
@@ -370,12 +393,16 @@ async function submitCoachRequest() {
   localReqs.unshift(req);
   try { localStorage.setItem(LOCAL_REQS_KEY, JSON.stringify(localReqs.slice(0, 20))); } catch (e) {}
 
-  if (CONFIG.provider === 'firebase' && CONFIG.firebaseUrl) {
+  const directFb = getActiveFirebaseUrl();
+  if (directFb) {
     try {
-      const url = CONFIG.firebaseUrl.replace(/\/+$/, '') + '/fit_lift_coach_requests/' + req.id + '.json';
+      const url = directFb + '/fit_lift_coach_requests/' + encodeURIComponent(req.id) + '.json';
       const res = await fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(req) });
       if (res.ok) {
-        showToast('✅ تم إرسال طلبك مباشرة إلى برنامج الـ HR عند الإدارة!');
+        const waNum = (COACH_DATA.ownerWhatsapp || '20115543352').replace(/[^0-9]/g, '');
+        const alertMsg = `🔔 *إشعار طلب جديد على برنامج الـ HR — ${COACH_DATA.gymName}*\n👤 الكابتن: ${req.coachName}\n📌 النوع: ${req.typeLabel}${req.amount ? ' (' + req.amount + ' ج.م)' : ''}\n📅 التاريخ: ${req.date}\n📝 السبب: ${req.reason}\n\n✅ تم رفع الطلب تلقائياً على السيستم — افتح برنامج الـ HR للموافقة أو الرفض.`;
+        window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(alertMsg)}`, '_blank');
+        showToast('✅ تم رفع طلبك مباشرة إلى السيستم وإرسال إشعار للإدارة!');
         render();
         return;
       }
@@ -408,7 +435,7 @@ function renderLogin() {
           <span class="fl" style="font-size:24px">FL</span>
           <span class="sub" style="font-size:10px">COACH</span>
         </div>
-        <h2 style="margin:0 0 4px;font-size:20px">تطبيق كباتن Fit &amp; Lift <span class="badge b-green" style="font-size:10px">v1.2</span></h2>
+        <h2 style="margin:0 0 4px;font-size:20px">تطبيق كباتن Fit &amp; Lift <span class="badge b-green" style="font-size:10px">v1.3</span></h2>
         <div class="muted" style="margin-bottom:16px">سجّل دخولك بكود الـ PIN الخاص بك لمتابعة بياناتك وطلباتك</div>
 
         <div style="text-align:right">
@@ -711,9 +738,10 @@ async function submitMobilePunch(kind, gpsOverride, selfieOverride) {
   _LIVE_SELFIE_DATA = '';
 
   // Firebase mode -> pushes automatically even when HR PC is OFF!
-  if (CONFIG.provider === 'firebase' && CONFIG.firebaseUrl) {
+  const directFbPunch = getActiveFirebaseUrl();
+  if (directFbPunch) {
     try {
-      const url = CONFIG.firebaseUrl.replace(/\/+$/, '') + '/fit_lift_mobile_punches/' + punch.id + '.json';
+      const url = directFbPunch + '/fit_lift_mobile_punches/' + encodeURIComponent(punch.id) + '.json';
       const res = await fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(punch) });
       if (res.ok) {
         showToast(`✅ تم تسجيل بصمة ${kind === 'in' ? 'الدخول' : 'الخروج'} (${timeStr}) وإرسالها تلقائياً للـ HR`);
